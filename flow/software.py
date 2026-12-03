@@ -2,8 +2,7 @@
 # SPDX-FileCopyrightText: 2024 RVLab Contributors
 # Modified by David Schröder 2026
 
-"""Building software (libsys and programs): the steps of the former
-pydesignflow Libsys and Program blocks, without the framework."""
+"""Building software (libsys and programs), without any framework."""
 
 from pathlib import Path
 

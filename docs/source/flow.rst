@@ -2,12 +2,11 @@ Build flow
 ==========
 
 All builds and simulations run through `pycrossflow
-<https://github.com/david-schroeder/pycrossflow>`_, the successor of
-PyDesignFlow. The flow is a *parameter space* plus *rules*. You ask for an
-artifact kind at a point (``xflow get bitstream``) or at a sweep of points
-(``xflow get elf sw='*'``), and the flow builds what that needs, once.
-Steps with side effects, such as GUIs or programming the board, are
-*actions* (``xflow do program``).
+<https://github.com/david-schroeder/pycrossflow>`_. The flow is a *parameter
+space* plus *rules*. You ask for an artifact kind at a point (``xflow get
+bitstream``) or at a sweep of points (``xflow get elf sw='*'``), and the flow
+builds what that needs, once. Steps with side effects, such as GUIs or
+programming the board, are *actions* (``xflow do program``).
 
 - ``crossflow/`` is the pycrossflow project. ``__init__.py`` declares the
   parameter space and the artifact kinds, and the rules live by area in
@@ -42,6 +41,10 @@ Install pycrossflow and the other requirements into a virtual environment.
 ``setup_flow`` (not in the repository) puts the RISC-V GCC, Questa and
 Vivado on ``PATH``, sets ``XILINX_VIVADO`` and activates the virtual
 environment, which provides ``xflow``.
+
+This documentation builds without the flow: ``make -C docs html`` needs only
+``docs/requirements.txt`` (Sphinx and its theme), which is what Read the Docs
+installs.
 
 The parameter space
 -------------------
@@ -131,42 +134,3 @@ New module testbenches go in ``src/tb/<name>.sv`` and are added to
 runs one headless and ``xflow do sim_gui sim.tb=<name>`` opens it in the
 Questa GUI with the wave file ``src/design/wave/<name>.do``. The GUI's "Save
 Wave Format" button writes the file back.
-
-From the PyDesignFlow commands
-------------------------------
-
-``shortcut.py`` and the ``flow <block> <task>`` commands are gone:
-
-.. list-table::
-   :header-rows: 1
-
-   * - Old command
-     - New command
-   * - ``flow libsys build``
-     - ``xflow get libsys``
-   * - ``flow sw_<prog> build``
-     - ``xflow get elf sw=<prog>``
-   * - ``flow sw_<prog> run`` (not implemented)
-     - removed
-   * - ``flow srcs srcs``, ``flow srcs lint``
-     - ``xflow get sources``, ``xflow do lint``
-   * - ``flow simlibs_questa unisims|simprims|secureip``
-     - ``xflow get sim_lib simlib.name=unisims|simprims|secureip``
-   * - ``flow fpga_top syn|pnr|bitstream``
-     - ``xflow get netlist|implementation|bitstream``
-   * - ``flow fpga_top program|rtl_elaborate|slack_analysis``
-     - ``xflow do program|rtl_elaborate|slack_analysis``
-   * - ``flow system_tb sim_rtl_questa``
-     - ``xflow do sim_gui``
-   * - ``flow system_tb sim_synfunc_questa|sim_pnrtime_questa``
-     - ``xflow do sim_gui sim.stage=synfunc|pnrtime``
-   * - ``flow <tb> sim_rtl_questa``, ``flow <tb> sim_rtl_questa_batch``
-     - ``xflow do sim_gui sim.tb=<tb>``, ``xflow get tb_batch sim.tb=<tb>``
-   * - ``flow <tb> sim_*_xsim``
-     - removed (Questa only)
-   * - ``-R`` (rebuild dependencies)
-     - ``--force <kind>,...`` or ``--stale=rebuild``
-   * - ``-d`` (dry run)
-     - ``--dry``
-   * - ``build/<block>/<task>/``
-     - ``.crossflow/store/<id>/<fp>/`` (``xflow show``, ``--link DIR``)

@@ -8,6 +8,7 @@ path = [
     "docs/**/*.svg",
     "examples/README.md",
     "requirements.txt",
+    "docs/requirements.txt",
 ]
 SPDX-FileCopyrightText = "2026 %PROJECT% contributors"
 SPDX-License-Identifier = "Apache-2.0"
@@ -30,7 +31,6 @@ path = [
     "docs/build/**",
     "src/design/ip/design.txt",
     "src/design/wave/*.do",
-    "src/design/wave/*.xsim.wcfg",
     "**/__pycache__/**"
 ]
 SPDX-FileCopyrightText = "NONE"

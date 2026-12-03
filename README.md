@@ -28,6 +28,6 @@ xflow do program                      # load the bitstream into the board
 xflow do sim_gui sim.tb=system_tb     # a testbench in the Questa GUI
 ```
 
-*docs/source/flow.rst* describes the parameter space, caching and how the old `flow <block> <task>` commands map to `xflow`.
+*docs/source/flow.rst* describes the parameter space, the kinds and actions, and caching.
 
 This project is based off of the [TU Berlin's RISC-V Lab](https://github.com/tub-msc/rvlab).
