@@ -5,6 +5,7 @@ import subprocess
 from notcl import TclTool, tclobj
 from pathlib import Path
 import os
+from .joblog import logged
 
 class Vsim(TclTool):
     def __init__(self, sdf, libs, plusargs, top_modules, *args, **kwargs):
@@ -47,7 +48,7 @@ class Vsim(TclTool):
 
 
     def cmdline(self):
-        return ["vsim"] + self.vsim_opts + ["-do", self.script_name()]
+        return logged(["vsim"] + self.vsim_opts + ["-do", self.script_name()])
 
 def simulate(
         src_files: list[Path],
@@ -161,6 +162,6 @@ def compile(
     vlog_opts += [f"+define+{k}={v}" for k, v in defines.items()]
 
     vlog_opts += [str(fn) for fn in src_files]
-    subprocess.check_call(["vlog"]+vlog_opts, cwd=cwd)
+    subprocess.check_call(logged(["vlog"]+vlog_opts), cwd=cwd)
 
     return cwd / lib_name

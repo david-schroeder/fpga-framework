@@ -1,4 +1,4 @@
-pydesignflow
+-e ../pycrossflow  # pycrossflow (~/work/pycrossflow), editable
 notcl
 sphinx_rtd_theme
 hjson

@@ -6,6 +6,7 @@ import shlex
 import subprocess
 from pathlib import Path
 from .elf2mem import elf2mem
+from .joblog import logged, note
 
 command = 'ls'
 shutil.which(command) is not None
@@ -58,12 +59,12 @@ def build_static_lib(cwd, srcs: list[Path], output_a_filename:Path,
     for path in include_quote:
         cc_cmdline += ["-iquote", str(path)]
     cc_cmdline += get_cflags(abi, arch, funciton_sections=False)
-    print("Building static lib:\n\t", shlex.join(cc_cmdline))
-    subprocess.check_call(cc_cmdline, cwd=cwd)
+    note("Building static lib:\n\t", shlex.join(cc_cmdline))
+    subprocess.check_call(logged(cc_cmdline), cwd=cwd)
     object_files = list(cwd.glob("*.o"))
     ar_cmdline = ["ar", "rcs", str(output_a_filename)] + list(map(str, object_files))
-    print(shlex.join(ar_cmdline))
-    subprocess.check_call(ar_cmdline, cwd=cwd)
+    note(shlex.join(ar_cmdline))
+    subprocess.check_call(logged(ar_cmdline), cwd=cwd)
 
 
 def build_sw(cwd, srcs: list[Path], ldscript: Path,
@@ -89,8 +90,8 @@ def build_sw(cwd, srcs: list[Path], ldscript: Path,
     cc_cmdline += libs
     for l in static_libs:
         cc_cmdline += [str(l)]
-    print("Building sw:\n\t", shlex.join(cc_cmdline))
-    subprocess.check_call(cc_cmdline, cwd=cwd)
+    note("Building sw:\n\t", shlex.join(cc_cmdline))
+    subprocess.check_call(logged(cc_cmdline), cwd=cwd)
 
     # Separate size call is not required anymore, as it is now included in elf2mem:
     #print("Output size:")

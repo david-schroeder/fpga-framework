@@ -6,3 +6,4 @@ vivado*.log
 .Xil/
 .venv
 setup_flow
+.crossflow/

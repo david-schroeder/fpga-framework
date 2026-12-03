@@ -7,6 +7,11 @@ import sys
 from elftools.elf.elffile import ELFFile
 from elftools.elf.constants import SH_FLAGS
 
+try:
+    from .joblog import note
+except ImportError:  # run as a script
+    note = print
+
 def load_elf_to_mem(mem, filename_in, verbose=False):
     max_addr = 0
     with open(filename_in, 'rb') as f:
@@ -18,7 +23,7 @@ def load_elf_to_mem(mem, filename_in, verbose=False):
             data=section.data()
             length = len(data)
             if verbose:
-                print(f"{section.name:>12s}: start=0x{addr_start:08x}, length=0x{length:08x} ({length:>8,} bytes)")
+                note(f"{section.name:>12s}: start=0x{addr_start:08x}, length=0x{length:08x} ({length:>8,} bytes)")
             addr_end = addr_start+length
             if addr_end > len(mem):
                 raise Exception("ELF file exceeds allocated memory size.")
@@ -49,8 +54,8 @@ def elf2mem(filename_in, filename_out, verbose=True):
 
     if verbose:
         info_str = f"Program info {filename_in}"
-        print(info_str)
-        print("-"*len(info_str))
+        note(info_str)
+        note("-"*len(info_str))
     load_elf_to_mem(mem, filename_in, verbose)
     dump_mem_to_file(mem, filename_out, bytes_per_line)
 
