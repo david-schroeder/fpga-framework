@@ -10,8 +10,8 @@ import subprocess
 
 from flow.tools import questasim
 
-from crossflow import (flow, ROOT, Sim, Simlib, Tools, one_file, vivado_dir, Elf, Sources,
-                       SimLib, TbBatch, Netlist, Implementation)
+from crossflow import (flow, Sim, Simlib, Tools, vivado_dir, Elf, Sources, SimLib, TbBatch,
+                       Netlist, Implementation)
 
 QUESTA = {"cpu": 1, "questa": 1}
 # Directories under src/rtl/ whose pkg/*.sv come first, in this order
@@ -80,8 +80,8 @@ def _tb(c, batch: bool):
     netlist = {"synfunc": Netlist, "pnrtime": Implementation}.get(stage)
     netlist = netlist and c.need(netlist)
     # XADC temperature input file of system_tb
-    design_txt = one_file(c, "src/design/ip/design.txt") if tb == SYSTEM_TB else None
-    wave_do = ROOT / "src" / "design" / "wave" / f"{tb}.do"
+    design_txt = c.file("src/design/ip/design.txt") if tb == SYSTEM_TB else None
+    wave_do = flow.root / "src" / "design" / "wave" / f"{tb}.do"
 
     def sim(work):
         verilog = src.design_srcs + src.tb_srcs

@@ -16,18 +16,15 @@ Usage: docs/source/flow.rst.
     xflow do sim_gui sim.tb=system_tb       # a testbench in the Questa GUI
 """
 
-import functools
 import os
 import shutil
-import subprocess
 from pathlib import Path
 
-from pycrossflow import Artifact, Axis, Flow, Group, Params
+from pycrossflow import Artifact, Axis, Flow, Group, Params, tool_version
 
 import flow as reg  # the registries: sw_dirs, sw_arch, module_tbs
 from flow.tools.build_sw import cfg_arch, find_toolchain_prefix
 
-ROOT = Path(__file__).resolve().parent.parent
 CPUS = os.cpu_count() or 8
 
 flow = Flow(resources={
@@ -49,17 +46,10 @@ class Sw(Group):
     arch: str = cfg_arch
 
 
-def _program(name: str, default: bool) -> type:
-    """The `sw` variant of program `name` (the first in sw_dirs is the default)."""
-    clsname = "".join(p[:1].upper() + p[1:] for p in name.split("_"))
-    ns = {"__module__": __name__, "__qualname__": clsname, "dir": name}
-    if name in reg.sw_arch:
-        ns["arch"] = reg.sw_arch[name]
-    return type(clsname, (Sw,), ns, name=name, **({"default": True} if default else {}))
-
-
+# One variant per program in sw_dirs; the first is the default
 for _i, _d in enumerate(reg.sw_dirs):
-    _program(_d, default=_i == 0)
+    Sw.variant(_d, dir=_d, default=_i == 0,
+               **({"arch": reg.sw_arch[_d]} if _d in reg.sw_arch else {}))
 
 
 @flow.config
@@ -96,18 +86,6 @@ class Sim(Params, name="sim"):
     stage: str = Axis("rtl", ["rtl", "synfunc", "pnrtime"])
 
 
-@functools.lru_cache(maxsize=None)
-def _first_line(*cmd: str) -> str:
-    try:
-        out = subprocess.run(list(cmd), capture_output=True, text=True, timeout=60)
-        for line in (out.stdout + out.stderr).splitlines():
-            if line.strip():
-                return line.strip()
-    except (OSError, subprocess.SubprocessError):
-        pass
-    return "missing"
-
-
 @flow.config
 class Tools(Params, name="tools"):
     """Tool versions as derived values: an upgrade changes exactly the artifacts that
@@ -119,24 +97,16 @@ class Tools(Params, name="tools"):
             prefix, _ = find_toolchain_prefix()
         except Exception:
             return "missing"  # the build itself reports it
-        return f"{shutil.which(prefix + 'gcc')}: {_first_line(prefix + 'gcc', '--version')}"
+        return f"{shutil.which(prefix + 'gcc')}: {tool_version(prefix + 'gcc', '--version')}"
 
     @property
     def questa(self) -> str:
-        return _first_line("vsim", "-version")
+        return tool_version("vsim", "-version")
 
     @property
     def vivado(self) -> str:
         """The Vivado installation ($XILINX_VIVADO)."""
         return os.environ.get("XILINX_VIVADO", "missing")
-
-
-def one_file(c, path: str) -> Path:
-    """Declare one source file (relative to the project root) and return its path."""
-    found = c.files(path, optional=True)
-    if len(found) != 1:
-        raise FileNotFoundError(f"{path}: expected one file, found {len(found)}")
-    return found[0]
 
 
 def vivado_dir(vivado: str) -> Path:

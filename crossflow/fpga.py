@@ -12,8 +12,7 @@ from pathlib import Path
 from flow.tools import pincheck
 from flow.tools.vivado import Vivado
 
-from crossflow import (flow, CPUS, Board, Tools, one_file, Sources, Netlist, Implementation,
-                       Bitstream)
+from crossflow import flow, CPUS, Board, Tools, Sources, Netlist, Implementation, Bitstream
 
 NAME = "fpga_top"  # top-level module
 VIVADO = {"cpu": min(8, CPUS), "vivado": 1}
@@ -73,7 +72,7 @@ def syn(c):
     """Synthesize the FPGA netlist from the RTL sources (sticky)."""
     board = c[Board]
     part = board.part
-    xdc = [one_file(c, x) for x in board.xdc]
+    xdc = [c.file(x) for x in board.xdc]
     c[Tools].vivado
     src = c.need(Sources)
 
@@ -120,7 +119,7 @@ def pnr(c):
 def bitstream(c):
     """Generate the bitstream and debug probes from the PNR result; fails if the design's
     pins don't match the board's reference pinout (board.pincheck)."""
-    io_ref_csv = one_file(c, c[Board].pincheck)
+    io_ref_csv = c.file(c[Board].pincheck)
     pnr_ = c.need(Implementation)
 
     def run(out):
@@ -177,7 +176,7 @@ def program(c):
 def rtl_elaborate(c):
     """RTL elaboration in the Vivado GUI."""
     part = c[Board].part
-    xdc = [one_file(c, x) for x in c[Board].xdc]
+    xdc = [c.file(x) for x in c[Board].xdc]
     src = c.need(Sources)
 
     def run(work):
